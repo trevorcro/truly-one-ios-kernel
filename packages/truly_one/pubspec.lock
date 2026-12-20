@@ -1863,6 +1863,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_qr:
+    dependency: "direct main"
+    description:
+      path: "../truly_qr"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_qr_scan:
     dependency: transitive
     description:
