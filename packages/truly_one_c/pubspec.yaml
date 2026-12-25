@@ -54,3 +54,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  # test/phone_calendar_test.dart only: truly_one brings both to the app.
+  truly_calendar:
+    path: ../truly_calendar
+  truly_phone_calendar:
+    path: ../truly_phone_calendar

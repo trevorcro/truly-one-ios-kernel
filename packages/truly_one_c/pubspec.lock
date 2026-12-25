@@ -1745,7 +1745,7 @@ packages:
     source: path
     version: "0.1.0"
   truly_calendar:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       path: "../truly_calendar"
       relative: true
@@ -2052,6 +2052,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_phone_calendar:
+    dependency: "direct dev"
+    description:
+      path: "../truly_phone_calendar"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_photo_editor:
     dependency: transitive
     description:
@@ -2098,6 +2105,13 @@ packages:
     dependency: transitive
     description:
       path: "../truly_ringtones"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_save:
+    dependency: transitive
+    description:
+      path: "../truly_save"
       relative: true
     source: path
     version: "0.1.0"
