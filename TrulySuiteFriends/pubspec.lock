@@ -2100,6 +2100,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_one_time:
+    dependency: transitive
+    description:
+      path: "../packages/truly_one_time"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_open_file:
     dependency: transitive
     description:

@@ -1954,6 +1954,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_ics:
+    dependency: transitive
+    description:
+      path: "../truly_ics"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_kept_files:
     dependency: transitive
     description:
@@ -2028,6 +2035,20 @@ packages:
     dependency: "direct main"
     description:
       path: "../truly_one_contacts"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_one_time:
+    dependency: "direct main"
+    description:
+      path: "../truly_one_time"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_open_file:
+    dependency: transitive
+    description:
+      path: "../truly_open_file"
       relative: true
     source: path
     version: "0.1.0"

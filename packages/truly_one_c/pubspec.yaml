@@ -32,6 +32,8 @@ dependencies:
     path: ../truly_chat_advanced
   truly_broadcast:
     path: ../truly_broadcast
+  truly_one_time:
+    path: ../truly_one_time
   truly_create:
     path: ../truly_create
   truly_camera:
