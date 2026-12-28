@@ -11,7 +11,7 @@ Pod::Spec.new do |s|
   s.source_files     = 'truly_ios_calls/Sources/truly_ios_calls/**/*.swift'
   s.resource_bundles = { 'truly_ios_calls_privacy' => ['truly_ios_calls/Sources/truly_ios_calls/PrivacyInfo.xcprivacy'] }
   s.dependency 'Flutter'
-  s.frameworks       = 'AVFoundation', 'CallKit', 'PushKit', 'Security', 'UIKit'
+  s.frameworks       = 'AVFoundation', 'CallKit', 'Contacts', 'PushKit', 'Security', 'UIKit'
   s.platform         = :ios, '15.0'
   s.swift_version    = '5.0'
 end

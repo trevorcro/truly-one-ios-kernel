@@ -15,8 +15,8 @@ import UIKit
 /// in Swift, and only then is the Flutter app started, to connect it.
 ///
 /// Dart hears `event` on `trulysuite/ios_calls` ("token", "incoming",
-/// "answer", "end", "mute"; kept until it says `ready`), and says `ready`,
-/// `answered`, `ended` and `muted` (packages/truly_ios_calls, TrulyIosCalls).
+/// "answer", "end", "mute", "failed"; kept until it says `ready`), and says `ready`,
+/// `answered`, `ended`, `muted` and `contacts` (packages/truly_ios_calls, TrulyIosCalls).
 ///
 /// The sound: iOS turns the audio on for a call once it is answered, and an
 /// app that opens the microphone before that gets a silent call. `answered`
@@ -78,7 +78,9 @@ public final class TrulyIosCalls: NSObject {
     settings.supportsVideo = true
     settings.maximumCallGroups = 1
     settings.maximumCallsPerCallGroup = 1
-    settings.supportedHandleTypes = [.generic]
+    // A number or an address: a friend's contact, for its photo
+    // (CallerContacts).
+    settings.supportedHandleTypes = [.generic, .phoneNumber, .emailAddress]
     // The calls are in their chat; the Phone app's Recents could not call
     // them back.
     settings.includesCallsInRecents = false
@@ -91,9 +93,15 @@ public final class TrulyIosCalls: NSObject {
     registry.desiredPushTypes = [.voIP]
     self.registry = registry
 
-    NotificationCenter.default.addObserver(
-      forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
-    ) { _ in AccountKeychain.openAfterFirstUnlock() }
+    // Put away, and about to be locked.
+    for name in [
+      UIApplication.didEnterBackgroundNotification,
+      UIApplication.protectedDataWillBecomeUnavailableNotification,
+    ] {
+      NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+        AccountKeychain.openAfterFirstUnlock()
+      }
+    }
   }
 
   func attach(_ channel: FlutterMethodChannel) {
@@ -126,6 +134,9 @@ public final class TrulyIosCalls: NSObject {
       answered(id, then: { result(nil) })
     case "ended":
       ended(id, reason: Self.reason(args["reason"] as? String))
+      result(nil)
+    case "contacts":
+      CallerContacts.keep(args["links"] as? [String: String] ?? [:])
       result(nil)
     case "muted":
       setMuted(id, args["on"] as? Bool ?? false)
@@ -235,9 +246,9 @@ public final class TrulyIosCalls: NSObject {
     }
   }
 
-  /// A moment to tell the caller, for an app iOS would put back to sleep as
-  /// its call ends.
-  private func stayAwake() {
+  /// Time to work, for an app iOS would put back to sleep: to connect a call
+  /// until its sound is on, and to tell the caller as one ends.
+  private func stayAwake(_ seconds: TimeInterval = 12) {
     var task = UIBackgroundTaskIdentifier.invalid
     let finish = {
       if task == .invalid { return }
@@ -245,7 +256,7 @@ public final class TrulyIosCalls: NSObject {
       task = .invalid
     }
     task = UIApplication.shared.beginBackgroundTask(expirationHandler: finish)
-    DispatchQueue.main.asyncAfter(deadline: .now() + 12, execute: finish)
+    DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: finish)
   }
 
   /// WebRTC's audio session told what CallKit did with the sound, so that it
@@ -302,7 +313,10 @@ extension TrulyIosCalls: PKPushRegistryDelegate {
 
     let name = text("name").trimmingCharacters(in: .whitespacesAndNewlines)
     let shown = CXCallUpdate()
-    shown.remoteHandle = CXHandle(type: .generic, value: name.isEmpty ? "Truly One" : name)
+    // The handle of their contact here shows its photo; the name stays ours.
+    shown.remoteHandle =
+      CallerContacts.handle(of: from)
+      ?? CXHandle(type: .generic, value: name.isEmpty ? "Truly One" : name)
     shown.localizedCallerName = name.isEmpty ? "Truly One" : name
     shown.hasVideo = video
     shown.supportsHolding = false
@@ -336,6 +350,8 @@ extension TrulyIosCalls: PKPushRegistryDelegate {
     }
 
     guard sound, known == nil else { return }
+    AccountKeychain.openAfterFirstUnlock()
+    stayAwake(28)
     tell([
       "event": "incoming",
       "callId": id,
@@ -367,6 +383,8 @@ extension TrulyIosCalls: CXProviderDelegate {
     }
     call.answered = true
     call.timer?.invalidate()
+    // Until its sound is on, which keeps the app going by itself.
+    stayAwake(28)
     // As a call's, before iOS turns it on (didActivate).
     try? AVAudioSession.sharedInstance().setCategory(
       .playAndRecord, mode: .voiceChat,
@@ -380,6 +398,8 @@ extension TrulyIosCalls: CXProviderDelegate {
       after(Self.startWait, call) { [weak self] in
         guard let self = self, !self.ready else { return }
         self.ended(id, reason: .failed)
+        // Said once the app is opened.
+        self.tell(["event": "failed", "callId": id, "from": call.from])
       }
     }
   }

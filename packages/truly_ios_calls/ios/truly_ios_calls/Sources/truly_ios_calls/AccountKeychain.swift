@@ -22,30 +22,34 @@ enum AccountKeychain {
   /// vault's, say) is touched.
   private static let prefixes = ["account_", "truly_e2e."]
 
+  /// The items' names as last seen with the phone unlocked: on a locked one
+  /// iOS may refuse to list them, because of any other item in the store.
+  private static let namesKey = "truly_ios_calls.account_items"
+
   /// Whether the app may start now: everything it needs can be read. If it
   /// started while they could not be, it would look signed out, or worse,
-  /// take its message key for missing and make a new one.
+  /// take its message key for missing and make a new one. Each item is tried
+  /// by itself; what is read is let go at once.
   static var readable: Bool {
     if UIApplication.shared.isProtectedDataAvailable { return true }
-    guard let items = ours() else { return false }
-    let open = [
-      kSecAttrAccessibleAfterFirstUnlock as String,
-      kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly as String,
-    ]
-    for item in items {
-      guard let how = item[kSecAttrAccessible as String] as? String, open.contains(how) else {
+    let kept = UserDefaults.standard.stringArray(forKey: namesKey)
+    let listed = ours()?.compactMap { $0[kSecAttrAccount as String] as? String }
+    if kept == nil && listed == nil { return false }
+    for name in Set((kept ?? []) + (listed ?? []) + [tokenKey]) {
+      var found: CFTypeRef?
+      let status = SecItemCopyMatching(
+        [
+          kSecClass: kSecClassGenericPassword,
+          kSecAttrService: service,
+          kSecAttrAccount: name,
+          kSecReturnData: true,
+        ] as [CFString: Any] as CFDictionary, &found)
+      if status != errSecSuccess && status != errSecItemNotFound {
+        NSLog("truly_ios_calls: a sign-in item cannot be read now (%d)", status)
         return false
       }
     }
-    // Restarted and not unlocked yet: those cannot be read either.
-    let status = SecItemCopyMatching(
-      [
-        kSecClass: kSecClassGenericPassword,
-        kSecAttrService: service,
-        kSecAttrAccount: tokenKey,
-        kSecReturnData: true,
-      ] as [CFString: Any] as CFDictionary, nil)
-    return status == errSecSuccess || status == errSecItemNotFound
+    return true
   }
 
   /// Makes the account's items readable after the first unlock. Cheap, and
@@ -69,6 +73,8 @@ enum AccountKeychain {
         NSLog("truly_ios_calls: a sign-in item keeps its accessibility (%d)", status)
       }
     }
+    UserDefaults.standard.set(
+      items.compactMap { $0[kSecAttrAccount as String] as? String }, forKey: namesKey)
   }
 
   /// The account's items' attributes (never their values); nil when even
