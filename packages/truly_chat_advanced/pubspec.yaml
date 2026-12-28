@@ -43,6 +43,9 @@ dependencies:
   # (showIncomingCall; the user asked, 2026-10-24).
   truly_notifications:
     path: ../truly_notifications
+  # The same on an iPhone, on Apple's own call screen (2026-12-27).
+  truly_ios_calls:
+    path: ../truly_ios_calls
   # Voice notes played, mime types, the transcriber's hook
   # (TrulyMedia.transcriber), pictures shown.
   truly_media:

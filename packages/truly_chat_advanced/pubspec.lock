@@ -1715,6 +1715,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_ios_calls:
+    dependency: "direct main"
+    description:
+      path: "../truly_ios_calls"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_live_transcriber:
     dependency: "direct main"
     description:
