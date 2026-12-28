@@ -2195,6 +2195,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_photo_panel:
+    dependency: transitive
+    description:
+      path: "../packages/truly_photo_panel"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_pin_qr:
     dependency: transitive
     description:
